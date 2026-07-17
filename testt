@@ -1,0 +1,106 @@
+--[[
+    Example.lua
+    Demonstrates how to wire up ScriptHub.lua into a working hub.
+    All Callback functions below are placeholders (print statements) -
+    replace them with whatever your own scripts should do.
+]]
+
+-- Load the library. Adjust this line to however your executor loads files -
+-- e.g. loadstring(readfile("ScriptHub.lua"))(), or loadstring(game:HttpGet(URL))()
+-- if you host ScriptHub.lua somewhere and fetch it at runtime.
+local ScriptHub = loadstring(readfile("ScriptHub.lua"))()
+
+--------------------------------------------------------------------------
+-- 1. Create the hub instance
+--------------------------------------------------------------------------
+local Hub = ScriptHub.new({
+	Name = "MyHub",
+	ToggleKey = Enum.KeyCode.RightShift, -- press RightShift in-game to show/hide
+	Theme = "Dark", -- "Dark" | "Light" | "Midnight"
+})
+
+--------------------------------------------------------------------------
+-- 2. (Optional) Key system splash screen
+--    OnSubmit is 100% up to you - this example just checks a hardcoded
+--    string, but you'd normally validate against your own key backend.
+--------------------------------------------------------------------------
+Hub:CreateKeySystem({
+	Title = "MyHub",
+	Subtitle = "Enter your key to continue",
+	Placeholder = "Key...",
+	ButtonText = "Submit",
+	InvalidText = "That key didn't work - try again.",
+	OnSubmit = function(key)
+		return key == "test-key" -- <-- replace with real validation
+	end,
+	OnSuccess = function()
+		Hub:Notify({ Title = "Welcome", Content = "Key accepted.", Duration = 3 })
+	end,
+})
+
+--------------------------------------------------------------------------
+-- 3. Main window
+--------------------------------------------------------------------------
+local Window = Hub:CreateWindow({
+	Title = "MyHub",
+	TitlePosition = "Left", -- or "Right" — shows "<Title> | <GameName>" plus the player's name
+})
+
+--------------------------------------------------------------------------
+-- 4. Tabs + elements
+--------------------------------------------------------------------------
+local MainTab = Window:CreateTab("Main")
+
+MainTab:CreateLabel("General")
+
+MainTab:CreateButton({
+	Name = "Say Hello",
+	ButtonText = "Run",
+	Callback = function()
+		print("Hello from MyHub!")
+	end,
+})
+
+MainTab:CreateToggle({
+	Name = "Example Toggle",
+	Default = false,
+	Callback = function(value)
+		print("Toggle set to", value)
+	end,
+})
+
+MainTab:CreateSlider({
+	Name = "Example Slider",
+	Min = 0,
+	Max = 100,
+	Default = 50,
+	Callback = function(value)
+		print("Slider set to", value)
+	end,
+})
+
+MainTab:CreateDropdown({
+	Name = "Example Dropdown",
+	Options = { "Option A", "Option B", "Option C" },
+	Default = "Option A",
+	Callback = function(value)
+		print("Dropdown selected", value)
+	end,
+})
+
+local ExtrasTab = Window:CreateTab("Extras")
+ExtrasTab:CreateLabel("Nothing here yet - add your own elements the same way as above.")
+
+--------------------------------------------------------------------------
+-- 5. Built-in Settings tab (theme dropdown + rebindable toggle keybind)
+--------------------------------------------------------------------------
+Window:CreateSettingsTab()
+
+--------------------------------------------------------------------------
+-- 6. Example notification
+--------------------------------------------------------------------------
+Hub:Notify({
+	Title = "MyHub loaded",
+	Content = "Press RightShift to show/hide the window.",
+	Duration = 4,
+})
